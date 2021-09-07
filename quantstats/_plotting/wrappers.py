@@ -28,7 +28,7 @@ from matplotlib.ticker import (
 import numpy as _np
 from pandas import DataFrame as _df
 import seaborn as _sns
-# from copy import deepcopy
+from copy import deepcopy
 
 from .. import (
     stats as _stats, utils as _utils,
@@ -355,6 +355,7 @@ def yearly_returns(returns, benchmark=None,
 
     title = 'EOY Returns'
     if benchmark is not None:
+        original_benchmark = deepcopy(benchmark)
         title += '  vs Benchmark'
         #TODO: this is done differently from returns, creates issues
         benchmark = _utils._prepare_benchmark(
@@ -384,6 +385,23 @@ def yearly_returns(returns, benchmark=None,
                 new_series[index] = row
             indices.append(index)
         returns = pd.Series(data=new_series, index=indices).sort_index()
+
+        # same for benchmark...
+        benchmark = _utils._prepare_benchmark(
+            original_benchmark, returns.index).resample('A').apply(
+            _stats.compsum)
+        new_series = {}
+        indices = []
+        for index, row in benchmark.items():
+            if isinstance(row, _np.ndarray):
+                # new_series[index] = row
+                new_series[index] = row[-1]
+            elif isinstance(row, _np.float64):
+                # new_series[index] = _np.array([row])
+                new_series[index] = row
+            indices.append(index)
+        benchmark = pd.Series(data=new_series, index=indices).sort_index()
+
 
     try:
         fig = _core.plot_returns_bars(returns, benchmark,
