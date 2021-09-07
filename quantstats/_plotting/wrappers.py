@@ -26,7 +26,7 @@ from matplotlib.ticker import (
 )
 
 import numpy as _np
-from pandas import DataFrame as _df
+from pandas import DataFrame as _df, Series
 import seaborn as _sns
 from copy import deepcopy
 
@@ -384,7 +384,7 @@ def yearly_returns(returns, benchmark=None,
                 # new_series[index] = _np.array([row])
                 new_series[index] = row
             indices.append(index)
-        returns = pd.Series(data=new_series, index=indices).sort_index()
+        returns = Series(data=new_series, index=indices).sort_index()
 
         # same for benchmark...
         benchmark = _utils._prepare_benchmark(
@@ -400,7 +400,7 @@ def yearly_returns(returns, benchmark=None,
                 # new_series[index] = _np.array([row])
                 new_series[index] = row
             indices.append(index)
-        benchmark = pd.Series(data=new_series, index=indices).sort_index()
+        benchmark = Series(data=new_series, index=indices).sort_index()
 
 
     try:
