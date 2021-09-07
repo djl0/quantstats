@@ -28,6 +28,7 @@ from matplotlib.ticker import (
 import numpy as _np
 from pandas import DataFrame as _df
 import seaborn as _sns
+# from copy import deepcopy
 
 from .. import (
     stats as _stats, utils as _utils,
@@ -360,12 +361,29 @@ def yearly_returns(returns, benchmark=None,
             benchmark, returns.index).resample('A').apply(
                 _stats.compsum).resample('A').last()
 
+    # for identifying fringe case (1 0% return at end of a year)
+    # original_returns = deepcopy(returns)
+    returns_count = len(returns)
     returns = _utils._prepare_returns(returns).resample('A')
     if compounded:
         returns = returns.apply(_stats.compsum)
     else:
         returns = returns.apply(_df.cumsum)
-    returns = returns.resample('A').last()
+
+    if len(returns) == returns_count:
+        returns = returns.resample('A').last()
+    else:
+        new_series = {}
+        indices = []
+        for index, row in returns.items():
+            if isinstance(row, _np.ndarray):
+                # new_series[index] = row
+                new_series[index] = row[-1]
+            elif isinstance(row, _np.float64):
+                # new_series[index] = _np.array([row])
+                new_series[index] = row
+            indices.append(index)
+        returns = pd.Series(data=new_series, index=indices).sort_index()
 
     try:
         fig = _core.plot_returns_bars(returns, benchmark,
